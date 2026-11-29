@@ -61,9 +61,14 @@ def generate_scene():
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
     
-prompt = f"""
-Sen deneyimli bir Three.js animasyon yönetmeni ve
-Yumurta Stili sahne tasarımcısısın.
+    prompt = f"""
+    ...
+    """
+
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/"
+        f"models/{MODEL}:generateContent"
+    )
 
 GÖREV:
 Yeni hikâyeyi analiz et ve hikâyeye özel, eksiksiz,
