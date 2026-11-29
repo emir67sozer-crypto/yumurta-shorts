@@ -18,6 +18,11 @@ def clean_code(text):
     return text.strip()
 
 
+def normalize_word(word):
+    word = str(word).replace("I", "ı").replace("İ", "i").lower()
+    return "".join(c for c in word if c.isalnum())
+
+
 def generate_scene():
     if not API_KEY:
         raise RuntimeError("GEMINI_API_KEY bulunamadi!")
@@ -41,104 +46,99 @@ def generate_scene():
     words = json.loads((voice_dir / "words.json").read_text(encoding="utf-8"))
     draft = json.loads((story_dir / "draft.json").read_text(encoding="utf-8"))
 
+    word_items = words.get("words", []) if isinstance(words, dict) else words
+
+    word_names = [
+        item["word"]
+        for item in word_items
+        if isinstance(item, dict) and item.get("word")
+    ]
+
+    if not word_names:
+        raise RuntimeError("words.json icinde kelime bulunamadi!")
+
     sample = (ROOT / "stories" / "is-odasi" / "story.js").read_text(encoding="utf-8")
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
-    word_names = []
-    if isinstance(words, list):
-        for item in words:
-            if isinstance(item, dict):
-                word = item.get("word") or item.get("text")
-                if word:
-                    word_names.append(word)
-    elif isinstance(words, dict):
-        for item in words.values():
-            if isinstance(item, dict):
-                word = item.get("word") or item.get("text")
-                if word:
-                    word_names.append(word)
-
     prompt = f"""
-Sen profesyonel bir 3D animasyon yönetmeni ve Three.js geliştiricisisin.
+Sen profesyonel bir 3D animasyon yonetmeni ve Three.js gelistiricisisin.
 
-GÖREV:
-Hikayeyi orijinal Yumurta Stili motoruyla çalışan animasyonlu story.js dosyasına dönüştür.
+GOREV:
+Hikayeyi orijinal Yumurta Stili motoruyla calisan animasyonlu story.js dosyasina donustur.
 
-ORİJİNAL SKILL:
+ORIJINAL SKILL:
 {skill}
 
-ORİJİNAL STİL KİTABI:
+ORIJINAL STIL KITABI:
 {style}
 
-ORİJİNAL STORY.JS ÖRNEĞİ:
+ORIJINAL STORY.JS:
 {sample}
 
-HİKAYE:
+HIKAYE:
 {draft.get("title", "")}
 
-SESLENDİRME:
+SESLENDIRME:
 {script}
 
-KELİME ZAMANLARI JSON:
+KELIME ZAMANLARI:
 {json.dumps(words, ensure_ascii=False)}
 
-KULLANILABİLECEK KELİMELER:
+KULLANILABILECEK KELIMELER:
 {json.dumps(word_names, ensure_ascii=False)}
 
-ÇOK ÖNEMLİ KELİME KURALI:
-- W() fonksiyonunda yalnızca yukarıdaki kelime listesindeki yazımları kullan.
-- Kelimeleri kendin yeniden yazma veya düzeltme.
-- Türkçe karakterleri kaldırma.
-- "komsu" gibi listede olmayan bir kelime üretme.
-- Listede "komşu" varsa yalnızca "komşu" yaz.
-- Her W() kelimesi listedeki bir kelimeyle birebir eşleşmeli.
-- Kelime listesinde bulunmayan kelime için W() çağrısı oluşturma.
+COK ONEMLI:
+- W() icinde yalnizca yukaridaki kelime listesini kullan.
+- Kelimeleri aynen kopyala.
+- Turkce karakterleri degistirme.
+- Listede olmayan kelime uretme.
+- "çat" yerine listede "çatı" varsa "çatı" kullan.
+- Her W() kelimesi words.json icinde bulunmali.
 
 KARAKTERLER:
-- Orijinal yumurta kafa tasarımını aynen koru.
-- Kafa, göz, çizgi kalınlığı ve yüz sistemi değişmesin.
-- Karakterleri uygun yerlerde yürüt, koştur, döndür ve eğ.
-- Kolları ve elleri olaylara göre hareket ettir.
-- Konuşan karakterlerde örnekteki ağız sistemini kullan.
+- Orijinal yumurta kafa tasarimini aynen koru.
+- Kafa, goz, cizgi kalinligi ve yuz sistemi degismesin.
+- Karakterleri yurüt, kostur, dondur ve eg.
+- Kol ve el hareketleri ekle.
+- Orijinal agiz sistemini kullan.
 
-ANİMASYON:
-- Karakterler hareketsiz durmasın.
-- Objeler ve araçlar gerektiğinde hareket etsin.
-- Kapılar açılıp kapansın.
-- Hikayeye uygunsa su, ateş, duman, yağmur ve rüzgar kullan.
-- Hareketler yumuşak geçişlerle ilerlesin.
-- Her önemli olay için farklı hareket oluştur.
+ANIMASYON:
+- Karakterler hareketsiz durmasin.
+- Objeler ve araclar hareket etsin.
+- Kapilar acilip kapansin.
+- Hikayeye uygunsa su, ates, duman, yagmur ve ruzgar kullan.
+- Hareketler yumusak gecislerle ilerlesin.
 
 KAMERA:
-- Karakterleri takip eden kamera hareketleri kullan.
-- Yakın ve geniş planları değiştir.
-- Önemli anlarda kamerayı karakterlere yaklaştır.
-- Sahne geçişlerini akıcı yap.
+- Karakterleri takip eden kamera kullan.
+- Yakin ve genis planlari degistir.
+- Olaylara gore kamera hareketleri olustur.
+- Sahne gecislerini akici yap.
 
 MEKAN:
-- Hikayenin dönemine ve olaylarına uygun özgün mekanlar oluştur.
-- Ön plan, orta plan ve arka plan derinliği kullan.
-- Işık ve gölgeleri sahneye uygun ayarla.
+- Her hikayeye ozel ortam olustur.
+- Doneme uygun mimari ve dekor kullan.
+- On plan, orta plan ve arka plan derinligi olustur.
+- Isik ve golgeleri sahneye uygun ayarla.
 
-TEKNİK KURALLAR:
+TEKNIK:
 - Yeni render motoru yazma.
 - Three.js ve Canvas 2D sistemini koru.
-- Örnekte bulunmayan fonksiyon uydurma.
-- Örnekteki import ve motor API'lerini kullan.
-- setup(ctx) ve frame(t, ctx) yapısını koru.
-- Konuşan karakterlerde örnekteki flap(env, t) kullanımını uygula.
-- env verisini örnekteki gibi ctx içinden al.
-- Hareketleri W('kelime', sıra) ile kelime zamanlarına bağla.
-- Eksik kod veya yer tutucu bırakma.
+- Ornekte bulunmayan fonksiyon uydurma.
+- Orijinal import yollarini ve motor API'lerini kullan.
+- setup(ctx) ve frame(t, ctx) yapisini koru.
+- Konusan karakterlerde ornekteki flap(env, t) sistemini kullan.
+- Hareketleri W('kelime', sira) ile zamanla.
+- Eksik kod veya yer tutucu birakma.
 
-ÇIKTI:
-NAME değerini "{story_dir.name}" yap.
-FPS değerini 30 yap.
-DUR değerini son kelimenin bitiş zamanına göre ayarla.
-CUES, setup(ctx) ve frame(t, ctx) dışa aktarılmalı.
+CIKTI:
+NAME degerini "{story_dir.name}" yap.
+FPS degerini 30 yap.
+DUR degerini son kelimenin bitis zamanina gore ayarla.
+CUES, setup(ctx) ve frame(t, ctx) disari aktarilmali.
 
-Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
+Yalnizca eksiksiz JavaScript kaynak kodunu dondur.
 """
 
     url = (
@@ -180,8 +180,12 @@ Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
     if candidate.get("finishReason") == "MAX_TOKENS":
         raise RuntimeError("Gemini kodu tamamlayamadi. Cikti sinirina ulasti.")
 
-    parts = candidate["content"]["parts"]
-    code = clean_code("".join(part.get("text", "") for part in parts))
+    code = clean_code(
+        "".join(
+            part.get("text", "")
+            for part in candidate["content"]["parts"]
+        )
+    )
 
     required = [
         "export const NAME",
@@ -193,13 +197,31 @@ Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
 
     for item in required:
         if item not in code:
-            raise RuntimeError(f"Uretilen kodda zorunlu bolum eksik: {item}")
+            raise RuntimeError(f"Zorunlu kod bolumu eksik: {item}")
+
+    available = {normalize_word(w) for w in word_names}
+
+    used_words = re.findall(
+        r"\bW\(\s*(['\"])(.*?)\1\s*,",
+        code
+    )
+
+    missing = sorted({
+        word for _, word in used_words
+        if normalize_word(word) not in available
+    })
+
+    if missing:
+        raise RuntimeError(
+            "Gecersiz W kelimeleri: " + ", ".join(missing)
+        )
 
     output = story_dir / "story.js"
     output.write_text(code + "\n", encoding="utf-8")
 
     print("ANIMASYONLU SAHNE KODU OLUSTURULDU")
     print("Hikaye:", story_dir.name)
+    print("Kelime kontrolu basarili.")
     print("Dosya:", output)
 
 
