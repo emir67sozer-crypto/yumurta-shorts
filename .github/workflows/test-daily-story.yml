@@ -20,8 +20,15 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Gemini kutuphanesini kur
-        run: pip install "google-genai>=2.25.0"
+      - name: FFmpeg kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Python kutuphanelerini kur
+        run: |
+          pip install -r requirements.txt
+          pip install "google-genai>=2.25.0"
 
       - name: Gemini ile hikaye olustur
         run: python tools/daily_story.py
@@ -34,7 +41,14 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
-      - name: Hikaye ve sesi kaydet
+      - name: Kelime zamanlarini ve dudak senkronunu olustur
+        run: |
+          STORY_DIR=$(find stories -mindepth 3 -maxdepth 3 -type f -name voice.wav ! -path 'stories/is-odasi/*' -printf '%h\n' | sed 's#/voice$##' | sort | tail -n 1)
+          test -n "$STORY_DIR"
+          python tools/kelime_saat.py "$STORY_DIR/voice/voice.wav" "$STORY_DIR/voice/script.txt" "$STORY_DIR/voice/words.json"
+          python tools/zarf.py "$STORY_DIR/voice/voice.wav" "$STORY_DIR/voice/env.json"
+
+      - name: Hikaye ve ses dosyalarini kaydet
         uses: actions/upload-artifact@v4
         with:
           name: gunun-hikayesi
@@ -43,4 +57,6 @@ jobs:
             stories/*/draft.json
             stories/*/voice/script.txt
             stories/*/voice/voice.wav
+            stories/*/voice/words.json
+            stories/*/voice/env.json
           if-no-files-found: error
