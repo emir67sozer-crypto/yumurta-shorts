@@ -33,7 +33,11 @@ def generate_story():
         raise RuntimeError("GEMINI_API_KEY bulunamadi!")
 
     prompt = """
-Türkiye ve dünya tarihinden şaşırtıcı, gerçek bir olay seç.
+Türkiye ve dünya tarihinden daha önce anlatılmamış, şaşırtıcı ve gerçek bir olay seç.
+
+KESİNLİKLE SÜLEYMANİYE CAMİİ, MİMAR SİNAN VE İS ODASI HAKKINDA HİKÂYE YAZMA.
+İs Odası hikâyesini tekrar etme.
+Her çalıştırmada farklı bir tarihî olay ve farklı bir ana karakter seç.
 
 Yumurta kafalı karakterlerle anlatılabilecek
 30-45 saniyelik Türkçe YouTube Shorts hikâyesi hazırla.
