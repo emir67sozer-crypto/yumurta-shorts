@@ -61,9 +61,13 @@ def generate_scene():
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
     
-    prompt = f"""
-    ...
+        prompt = f"""
+    Bütün sahne talimatları burada...
+    Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
     """
+
+    url = (
+        "https://generativelanguage.googleapis.com/v1beta/"
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
