@@ -1,0 +1,30 @@
+
+name: Extract Yumurta Stili
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: ZIP dosyasını aç
+        run: |
+          mkdir -p /tmp/yumurta-source
+          unzip -q yumurta-stili-main.zip -d /tmp/yumurta-source
+          cp -a /tmp/yumurta-source/yumurta-stili-main/. .
+
+      - name: Dosyaları GitHub'a kaydet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract Yumurta Stili source files" || echo "No changes"
+          git push
