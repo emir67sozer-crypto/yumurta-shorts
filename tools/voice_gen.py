@@ -32,7 +32,10 @@ def main():
         encoding="utf-8"
     ).strip()
 
-    client = genai.Client(api_key=API_KEY)
+    client = genai.Client(
+    api_key=API_KEY,
+    http_options={"api_version": "v1beta"}
+)
 
     response = client.interactions.create(
         model=MODEL,
