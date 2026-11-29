@@ -1,4 +1,4 @@
-
+Gemini hikaye uretici
 import os
 import json
 import re
