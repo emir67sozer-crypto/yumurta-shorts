@@ -48,13 +48,20 @@ jobs:
           python tools/kelime_saat.py "$STORY_DIR/voice/voice.wav" "$STORY_DIR/voice/script.txt" "$STORY_DIR/voice/words.json"
           python tools/zarf.py "$STORY_DIR/voice/voice.wav" "$STORY_DIR/voice/env.json"
 
-      - name: Hikaye ve ses dosyalarini kaydet
+      - name: Gemini ile sahne kodu olustur
+        run: python tools/scene_gen.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+
+      - name: Tum dosyalari kaydet
         uses: actions/upload-artifact@v4
         with:
           name: gunun-hikayesi
           path: |
             stories/*/SCRIPT.md
             stories/*/draft.json
+            stories/*/story.js
             stories/*/voice/script.txt
             stories/*/voice/voice.wav
             stories/*/voice/words.json
