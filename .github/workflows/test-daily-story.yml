@@ -15,10 +15,18 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v4
 
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
       - name: Python kur
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Chrome kur
+        uses: browser-actions/setup-chrome@v1
 
       - name: FFmpeg kur
         run: |
@@ -41,7 +49,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
-      - name: Kelime zamanlarini ve dudak senkronunu olustur
+      - name: Kelime zamanlari ve dudak senkronu
         run: |
           STORY_DIR=$(find stories -mindepth 3 -maxdepth 3 -type f -name voice.wav ! -path 'stories/is-odasi/*' -printf '%h\n' | sed 's#/voice$##' | sort | tail -n 1)
           test -n "$STORY_DIR"
@@ -54,7 +62,20 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.5-flash-lite
 
-      - name: Tum dosyalari kaydet
+      - name: Orijinal render motorunu kur
+        working-directory: engine
+        run: npm install
+
+      - name: Yeni hikayenin gorsel testini yap
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: |
+          STORY_DIR=$(find stories -mindepth 3 -maxdepth 3 -type f -name voice.wav ! -path 'stories/is-odasi/*' -printf '%h\n' | sed 's#/voice$##' | sort | tail -n 1)
+          STORY_NAME=$(basename "$STORY_DIR")
+          cd engine
+          node render.mjs "$STORY_NAME" --stills=0,5,10,15,20 --scale=0.5
+
+      - name: Hikaye ve gorsel testini kaydet
         uses: actions/upload-artifact@v4
         with:
           name: gunun-hikayesi
@@ -62,8 +83,7 @@ jobs:
             stories/*/SCRIPT.md
             stories/*/draft.json
             stories/*/story.js
-            stories/*/voice/script.txt
-            stories/*/voice/voice.wav
-            stories/*/voice/words.json
-            stories/*/voice/env.json
+            stories/*/voice/*
+            stories/*/audio/cues.json
+            stories/*/out/stills.jpg
           if-no-files-found: error
