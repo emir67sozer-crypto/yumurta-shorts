@@ -1,0 +1,48 @@
+
+name: Yumurta Stili Video Testi
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Chrome kur
+        uses: browser-actions/setup-chrome@v1
+
+      - name: FFmpeg kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Node paketlerini kur
+        working-directory: engine
+        run: npm install
+
+      - name: Örnek videoyu oluştur
+        working-directory: engine
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node render.mjs is-odasi --scale=0.5
+
+      - name: Videoyu kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: yumurta-stili-video
+          path: stories/is-odasi/out/*.mp4
+          if-no-files-found: error
