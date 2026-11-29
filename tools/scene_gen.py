@@ -60,19 +60,19 @@ def generate_scene():
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
-    prompt = f"""
-Sen deneyimli bir Three.js animasyon geliştiricisisin.
+    
+prompt = f"""
+Sen deneyimli bir Three.js animasyon yönetmeni ve
+Yumurta Stili sahne tasarımcısısın.
 
 GÖREV:
-Yeni hikaye için tam ve çalışabilir bir story.js dosyası üret.
+Yeni hikâyeyi analiz et ve hikâyeye özel, eksiksiz,
+çalışabilir bir story.js dosyası üret.
 
 EN ÖNEMLİ KURAL:
-Aşağıdaki orijinal Yumurta Stili örneğini temel al.
-Yeni bir render motoru yazma.
-Mevcut motorun API'lerini değiştirme.
-Yeni kütüphane veya import uydurma.
-Örnekteki karakter çizim sistemini, kamera sistemini,
-ışıklandırma yaklaşımını ve animasyon tarzını koru.
+Her videonun arka planı anlatılan hikâyeyle doğrudan
+bağlantılı olmalı. Genel, rastgele veya sürekli aynı
+mekânı kullanan sahneler oluşturma.
 
 ORİJİNAL SKILL.md:
 {skill}
@@ -83,7 +83,7 @@ ORİJİNAL STİL KİTABI:
 ORİJİNAL story.js ÖRNEĞİ:
 {sample}
 
-YENİ HİKAYE:
+YENİ HİKÂYE:
 Başlık: {draft.get("title", "")}
 
 Seslendirme metni:
@@ -92,32 +92,74 @@ Seslendirme metni:
 KELİME ZAMANLARI:
 {json.dumps(words, ensure_ascii=False)}
 
-ZORUNLU KURALLAR:
-1. Örnekteki import yollarını ve motor API'lerini koru.
-2. NAME değerini "{story_dir.name}" yap.
-3. FPS değerini 30 yap.
-4. DUR değerini son kelimenin bitiş zamanına göre ayarla.
-5. CUES, setup(ctx) ve frame(t, ctx) dışa aktarılmalı.
-6. Her görsel hareketi W('kelime', sıra) ile ses zamanına bağla.
-7. W fonksiyonunda kullanılacak kelimeler words.json içinde bulunmalı.
-8. Karakterler orijinal Toon sistemiyle oluşturulmalı.
-9. Kamera sürekli hareket etmeli; orijinal CamPath kullanılmalı.
-10. Sahnelerde görünür ışık kaynağı, sıcak-soğuk renk dengesi
-    ve gerçek gölgeler bulunmalı.
-11. İlk 5 saniyede en az 3 farklı görsel anlatım anı olmalı.
-12. Hikayenin farklı bölümleri için farklı mekanlar ve aksiyonlar
-    tasarla. Her sahne hikayede anlatılan olayla uyumlu olmalı.
-13. Konuşan karakterlerde flap(env, t) kullanılmalı.
-14. env verisini örnekteki gibi ctx içinden al.
-15. Karakterlerin yüzü ve yumurta kafa tasarımı değiştirilmemeli.
-16. Örnekte bulunmayan motor fonksiyonları uydurma.
-17. Eksik kod, açıklama veya yer tutucu bırakma.
-18. Örnekteki setup ve frame yapısını tam olarak koru.
+SAHNE TASARIMI KURALLARI:
 
-ÇIKTI:
+1. Önce hikâyenin geçtiği dönemi, ülkeyi, şehri,
+mekânı ve olayın atmosferini analiz et.
+
+2. Her önemli olay için ayrı bir görsel sahne tasarla.
+
+3. Arka planlar hikâyeye özel olsun.
+Örneğin:
+- Tarihî olaylarda döneme uygun mimari.
+- Deniz olaylarında gemiler, limanlar ve deniz.
+- Savaşlarda döneme uygun savaş alanları.
+- Saray olaylarında saray odaları ve avlular.
+- Bilimsel olaylarda laboratuvar ve çalışma alanları.
+
+4. Aynı arka planı bütün video boyunca kullanma.
+Hikâyenin gelişimine göre farklı mekânlara geç.
+
+5. Her sahnede hikâyede anlatılan olaya uygun
+nesneler, mobilyalar, araçlar ve çevre detayları kullan.
+
+6. Mekânların dönemine aykırı modern nesneler kullanma.
+
+7. Karakterlerin bulunduğu ortamla etkileşimini göster.
+Sadece boş bir arka planın önünde durmasınlar.
+
+8. İlk 5 saniyede en az 3 farklı görsel anlatım anı oluştur.
+
+9. Kamera hareketleri, yakınlaşmalar, uzaklaşmalar
+ve sahne geçişleri hikâyenin temposuna uygun olsun.
+
+10. Görsel anlatım seslendirmedeki olaylarla tam uyumlu olsun.
+Anlatılmayan olayları görsel olarak uydurma.
+
+ORİJİNAL TEKNİK SİSTEM KURALLARI:
+
+1. Yeni render motoru yazma.
+2. Three.js ve Canvas 2D sistemini koru.
+3. Orijinal karakter çizim sistemini değiştirme.
+4. Örnekteki import yollarını ve motor API'lerini koru.
+5. Örnekte bulunmayan fonksiyonlar uydurma.
+6. Orijinal kamera ve ışıklandırma sistemini kullan.
+7. Gerçekçi gölgeler ve görünür ışık kaynakları oluştur.
+8. Karakterlerin yumurta kafa tasarımını değiştirme.
+9. Konuşan karakterlerde flap(env, t) kullan.
+10. env verisini örnekteki gibi ctx içinden al.
+11. Her hareketi W('kelime', sıra) ile ses zamanına bağla.
+12. Kullanılan kelimeler words.json içinde bulunmalı.
+13. Kamera hareketleri sürekli ve akıcı olmalı.
+14. Sahne geçişlerinde görsel devamlılığı koru.
+15. Kodda eksik bölüm veya yer tutucu bırakma.
+
+ÇIKTI KURALLARI:
+
+- NAME değerini "{story_dir.name}" yap.
+- FPS değerini 30 yap.
+- DUR değerini son kelimenin bitiş zamanına göre ayarla.
+- CUES, setup(ctx) ve frame(t, ctx) dışa aktarılmalı.
+- Orijinal örneğin kod yapısını koru.
+- Eksiksiz JavaScript kodu üret.
+
+SON KONTROL:
+Kod üretmeden önce her sahnenin hikâyeyle ilişkisini kontrol et.
+Arka planların birbirinden farklı ve konuya uygun olduğundan emin ol.
+
 Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
-Markdown kod çiti veya açıklama yazma.
 """
+
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
