@@ -8,7 +8,6 @@ from pathlib import Path
 
 API_KEY = os.getenv("GEMINI_API_KEY")
 MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -36,52 +35,25 @@ def generate_scene():
         raise RuntimeError("Hazir hikaye klasoru bulunamadi!")
 
     story_dir = max(folders, key=lambda p: p.stat().st_mtime)
+    voice_dir = story_dir / "voice"
 
-    script = (story_dir / "voice" / "script.txt").read_text(
-        encoding="utf-8"
-    )
+    script = (voice_dir / "script.txt").read_text(encoding="utf-8")
+    words = json.loads((voice_dir / "words.json").read_text(encoding="utf-8"))
+    draft = json.loads((story_dir / "draft.json").read_text(encoding="utf-8"))
 
-    words = json.loads(
-        (story_dir / "voice" / "words.json").read_text(
-            encoding="utf-8"
-        )
-    )
-
-    draft = json.loads(
-        (story_dir / "draft.json").read_text(
-            encoding="utf-8"
-        )
-    )
-
-    sample = (
-        ROOT / "stories" / "is-odasi" / "story.js"
-    ).read_text(encoding="utf-8")
-
+    sample = (ROOT / "stories" / "is-odasi" / "story.js").read_text(encoding="utf-8")
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
-    
-        prompt = f"""
-    Bütün sahne talimatları burada...
-    Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
-    """
-
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/"
-
-    url = (
-        "https://generativelanguage.googleapis.com/v1beta/"
-        f"models/{MODEL}:generateContent"
-    )
+    prompt = f"""
+Sen deneyimli bir Three.js animasyon yönetmeni ve Yumurta Stili sahne tasarımcısısın.
 
 GÖREV:
-Yeni hikâyeyi analiz et ve hikâyeye özel, eksiksiz,
-çalışabilir bir story.js dosyası üret.
+Yeni hikâye için eksiksiz ve çalışabilir bir story.js dosyası üret.
 
-EN ÖNEMLİ KURAL:
-Her videonun arka planı anlatılan hikâyeyle doğrudan
-bağlantılı olmalı. Genel, rastgele veya sürekli aynı
-mekânı kullanan sahneler oluşturma.
+EN ÖNEMLİ GÖRSEL KURAL:
+Her sahnenin arka planı anlatılan hikâyeyle doğrudan bağlantılı olmalı.
+Rastgele, genel veya bütün videolarda tekrar eden mekânlar kullanma.
 
 ORİJİNAL SKILL.md:
 {skill}
@@ -95,80 +67,56 @@ ORİJİNAL story.js ÖRNEĞİ:
 YENİ HİKÂYE:
 Başlık: {draft.get("title", "")}
 
-Seslendirme metni:
+Seslendirme:
 {script}
 
 KELİME ZAMANLARI:
 {json.dumps(words, ensure_ascii=False)}
 
-SAHNE TASARIMI KURALLARI:
+SAHNE TASARIM KURALLARI:
 
-1. Önce hikâyenin geçtiği dönemi, ülkeyi, şehri,
-mekânı ve olayın atmosferini analiz et.
-
+1. Önce hikâyenin dönemini, ülkesini, şehrini, mekânını ve atmosferini analiz et.
 2. Her önemli olay için ayrı bir görsel sahne tasarla.
+3. Her sahnenin arka planı hikâyeye özel olsun.
+4. Tarihî olaylarda döneme uygun mimari, kıyafet ve eşyalar kullan.
+5. Deniz olaylarında gemi, liman, deniz ve uygun çevre detayları oluştur.
+6. Savaşlarda döneme uygun savaş alanları ve araçlar kullan.
+7. Saray olaylarında saray odaları, avlular ve döneme uygun dekorlar kullan.
+8. Bilimsel olaylarda laboratuvar ve çalışma alanları oluştur.
+9. Hikâyede bulunmayan modern nesneler ekleme.
+10. Karakterleri boş bir arka planın önünde bekletme; çevreyle etkileşim kurmalarını sağla.
+11. Hikâye ilerledikçe farklı mekânlara ve olaylara geç.
+12. İlk 5 saniyede en az 3 farklı görsel anlatım anı oluştur.
+13. Kamera hareketlerini ve geçişleri seslendirmeye uygun yap.
+14. Anlatılmayan olayları görsel olarak uydurma.
 
-3. Arka planlar hikâyeye özel olsun.
-Örneğin:
-- Tarihî olaylarda döneme uygun mimari.
-- Deniz olaylarında gemiler, limanlar ve deniz.
-- Savaşlarda döneme uygun savaş alanları.
-- Saray olaylarında saray odaları ve avlular.
-- Bilimsel olaylarda laboratuvar ve çalışma alanları.
-
-4. Aynı arka planı bütün video boyunca kullanma.
-Hikâyenin gelişimine göre farklı mekânlara geç.
-
-5. Her sahnede hikâyede anlatılan olaya uygun
-nesneler, mobilyalar, araçlar ve çevre detayları kullan.
-
-6. Mekânların dönemine aykırı modern nesneler kullanma.
-
-7. Karakterlerin bulunduğu ortamla etkileşimini göster.
-Sadece boş bir arka planın önünde durmasınlar.
-
-8. İlk 5 saniyede en az 3 farklı görsel anlatım anı oluştur.
-
-9. Kamera hareketleri, yakınlaşmalar, uzaklaşmalar
-ve sahne geçişleri hikâyenin temposuna uygun olsun.
-
-10. Görsel anlatım seslendirmedeki olaylarla tam uyumlu olsun.
-Anlatılmayan olayları görsel olarak uydurma.
-
-ORİJİNAL TEKNİK SİSTEM KURALLARI:
+TEKNİK KURALLAR:
 
 1. Yeni render motoru yazma.
 2. Three.js ve Canvas 2D sistemini koru.
-3. Orijinal karakter çizim sistemini değiştirme.
+3. Orijinal yumurta kafa karakter tasarımını değiştirme.
 4. Örnekteki import yollarını ve motor API'lerini koru.
 5. Örnekte bulunmayan fonksiyonlar uydurma.
 6. Orijinal kamera ve ışıklandırma sistemini kullan.
-7. Gerçekçi gölgeler ve görünür ışık kaynakları oluştur.
-8. Karakterlerin yumurta kafa tasarımını değiştirme.
-9. Konuşan karakterlerde flap(env, t) kullan.
-10. env verisini örnekteki gibi ctx içinden al.
-11. Her hareketi W('kelime', sıra) ile ses zamanına bağla.
-12. Kullanılan kelimeler words.json içinde bulunmalı.
-13. Kamera hareketleri sürekli ve akıcı olmalı.
-14. Sahne geçişlerinde görsel devamlılığı koru.
-15. Kodda eksik bölüm veya yer tutucu bırakma.
+7. Gerçek gölgeler ve görünür ışık kaynakları oluştur.
+8. Konuşan karakterlerde flap(env, t) kullan.
+9. env verisini örnekteki gibi ctx içinden al.
+10. Hareketleri W('kelime', sıra) ile ses zamanlarına bağla.
+11. W fonksiyonunda kullanılacak kelimeler words.json içinde bulunmalı.
+12. Orijinal setup ve frame yapısını koru.
+13. Eksik kod veya yer tutucu bırakma.
 
-ÇIKTI KURALLARI:
-
-- NAME değerini "{story_dir.name}" yap.
-- FPS değerini 30 yap.
-- DUR değerini son kelimenin bitiş zamanına göre ayarla.
-- CUES, setup(ctx) ve frame(t, ctx) dışa aktarılmalı.
-- Orijinal örneğin kod yapısını koru.
-- Eksiksiz JavaScript kodu üret.
+ÇIKTI:
+NAME değerini "{story_dir.name}" yap.
+FPS değerini 30 yap.
+DUR değerini son kelimenin bitiş zamanına göre ayarla.
+CUES, setup(ctx) ve frame(t, ctx) dışa aktarılmalı.
 
 SON KONTROL:
-Kod üretmeden önce her sahnenin hikâyeyle ilişkisini kontrol et.
-Arka planların birbirinden farklı ve konuya uygun olduğundan emin ol.
-
+Her sahnenin hikâyeyle ilişkili olduğunu kontrol et.
+Arka planların farklı ve konuya uygun olmasını sağla.
 Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
 """
-
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
@@ -201,20 +149,16 @@ Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as error:
         raise RuntimeError(
-            "Gemini API hatasi: " +
-            error.read().decode("utf-8")
+            "Gemini API hatasi: " + error.read().decode("utf-8")
         )
 
     candidate = result["candidates"][0]
+
     if candidate.get("finishReason") == "MAX_TOKENS":
-        raise RuntimeError(
-            "Gemini kodu tamamlayamadi. Cikti sinirina ulasti."
-        )
+        raise RuntimeError("Gemini kodu tamamlayamadi. Cikti sinirina ulasti.")
 
     parts = candidate["content"]["parts"]
-    code = clean_code(
-        "".join(part.get("text", "") for part in parts)
-    )
+    code = clean_code("".join(part.get("text", "") for part in parts))
 
     required = [
         "export const NAME",
@@ -226,9 +170,7 @@ Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
 
     for item in required:
         if item not in code:
-            raise RuntimeError(
-                f"Uretilen kodda zorunlu bolum eksik: {item}"
-            )
+            raise RuntimeError(f"Uretilen kodda zorunlu bolum eksik: {item}")
 
     output = story_dir / "story.js"
     output.write_text(code + "\n", encoding="utf-8")
