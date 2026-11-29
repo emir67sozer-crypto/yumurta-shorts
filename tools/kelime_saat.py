@@ -8,7 +8,7 @@ from transformers import pipeline
 wav, script, out = sys.argv[1], sys.argv[2], sys.argv[3]
 lang = sys.argv[4] if len(sys.argv) > 4 else 'turkish'
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
-p = pipeline('automatic-speech-recognition', model='openai/whisper-large-v3-turbo', device=dev,
+p = pipeline('automatic-speech-recognition', model='openai/whisper-small', device=dev,
              torch_dtype=torch.float16 if dev == 'cuda' else torch.float32)
 y, _ = librosa.load(wav, sr=16000)
 r = p({'raw': y, 'sampling_rate': 16000}, return_timestamps='word', chunk_length_s=30,
