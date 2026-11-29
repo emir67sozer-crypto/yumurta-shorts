@@ -1,0 +1,37 @@
+
+name: Test Daily Story
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-story:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Gemini ile hikaye olustur
+        run: python tools/daily_story.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-3.5-flash-lite
+
+      - name: Hikayeyi kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: gunun-hikayesi
+          path: |
+            stories/*/SCRIPT.md
+            stories/*/draft.json
+            stories/*/voice/script.txt
+          if-no-files-found: error
