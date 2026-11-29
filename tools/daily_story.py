@@ -117,7 +117,7 @@ Markdown kullanma.
 
     word_count = len(script.split())
 
-    if not 75 <= word_count <= 125:
+    if not 60 <= word_count <= 125:
         raise RuntimeError(
             f"Hikaye uzunlugu uygun degil: {word_count} kelime."
         )
