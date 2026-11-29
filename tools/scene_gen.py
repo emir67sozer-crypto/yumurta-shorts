@@ -38,27 +38,32 @@ def generate_scene():
     voice_dir = story_dir / "voice"
 
     script = (voice_dir / "script.txt").read_text(encoding="utf-8")
-    words = json.loads(
-        (voice_dir / "words.json").read_text(encoding="utf-8")
-    )
-    draft = json.loads(
-        (story_dir / "draft.json").read_text(encoding="utf-8")
-    )
+    words = json.loads((voice_dir / "words.json").read_text(encoding="utf-8"))
+    draft = json.loads((story_dir / "draft.json").read_text(encoding="utf-8"))
 
-    sample = (
-        ROOT / "stories" / "is-odasi" / "story.js"
-    ).read_text(encoding="utf-8")
-
+    sample = (ROOT / "stories" / "is-odasi" / "story.js").read_text(encoding="utf-8")
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
+    word_names = []
+    if isinstance(words, list):
+        for item in words:
+            if isinstance(item, dict):
+                word = item.get("word") or item.get("text")
+                if word:
+                    word_names.append(word)
+    elif isinstance(words, dict):
+        for item in words.values():
+            if isinstance(item, dict):
+                word = item.get("word") or item.get("text")
+                if word:
+                    word_names.append(word)
+
     prompt = f"""
-Sen profesyonel bir 3D animasyon yönetmeni,
-Three.js geliştiricisi ve Yumurta Stili uzmanısın.
+Sen profesyonel bir 3D animasyon yönetmeni ve Three.js geliştiricisisin.
 
 GÖREV:
-Verilen hikayeyi gerçek bir animasyon filmi gibi
-hissettiren eksiksiz bir story.js dosyasına dönüştür.
+Hikayeyi orijinal Yumurta Stili motoruyla çalışan animasyonlu story.js dosyasına dönüştür.
 
 ORİJİNAL SKILL:
 {skill}
@@ -66,7 +71,7 @@ ORİJİNAL SKILL:
 ORİJİNAL STİL KİTABI:
 {style}
 
-ORİJİNAL STORY.JS:
+ORİJİNAL STORY.JS ÖRNEĞİ:
 {sample}
 
 HİKAYE:
@@ -75,79 +80,63 @@ HİKAYE:
 SESLENDİRME:
 {script}
 
-KELİME ZAMANLARI:
+KELİME ZAMANLARI JSON:
 {json.dumps(words, ensure_ascii=False)}
 
-KARAKTER TASARIMI:
-1. Orijinal yumurta kafa karakter tasarımını aynen koru.
-2. Kafa şekli, gözler, çizgi kalınlığı ve karakter stili değişmesin.
-3. Karakterler sahnelerde hareketsiz durmasın.
-4. Uygun yerlerde yürüme, koşma, dönme ve eğilme hareketleri kullan.
-5. Kolları ve elleri olaylara göre hareket ettir.
-6. Konuşan karakterlerin ağız hareketleri sesle uyumlu olsun.
-7. Duyguları beden dili ve orijinal yüz sistemiyle anlat.
+KULLANILABİLECEK KELİMELER:
+{json.dumps(word_names, ensure_ascii=False)}
+
+ÇOK ÖNEMLİ KELİME KURALI:
+- W() fonksiyonunda yalnızca yukarıdaki kelime listesindeki yazımları kullan.
+- Kelimeleri kendin yeniden yazma veya düzeltme.
+- Türkçe karakterleri kaldırma.
+- "komsu" gibi listede olmayan bir kelime üretme.
+- Listede "komşu" varsa yalnızca "komşu" yaz.
+- Her W() kelimesi listedeki bir kelimeyle birebir eşleşmeli.
+- Kelime listesinde bulunmayan kelime için W() çağrısı oluşturma.
+
+KARAKTERLER:
+- Orijinal yumurta kafa tasarımını aynen koru.
+- Kafa, göz, çizgi kalınlığı ve yüz sistemi değişmesin.
+- Karakterleri uygun yerlerde yürüt, koştur, döndür ve eğ.
+- Kolları ve elleri olaylara göre hareket ettir.
+- Konuşan karakterlerde örnekteki ağız sistemini kullan.
 
 ANİMASYON:
-1. Her önemli olay için farklı hareket tasarla.
-2. Karakterlerin birbirleriyle etkileşmesini sağla.
-3. Objeler gerektiğinde hareket etsin.
-4. Kapılar açılıp kapansın.
-5. Gemiler, arabalar ve diğer araçlar hareket etsin.
-6. Hikayeye uygunsa su, ateş, duman, yağmur ve rüzgar animasyonları kullan.
-7. Arka planlar statik bir resim gibi kalmasın.
-8. Her hareketin başlangıç, gelişme ve bitiş aşaması olsun.
-9. Animasyonlar ani sıçramalar yerine yumuşak geçişlerle ilerlesin.
+- Karakterler hareketsiz durmasın.
+- Objeler ve araçlar gerektiğinde hareket etsin.
+- Kapılar açılıp kapansın.
+- Hikayeye uygunsa su, ateş, duman, yağmur ve rüzgar kullan.
+- Hareketler yumuşak geçişlerle ilerlesin.
+- Her önemli olay için farklı hareket oluştur.
 
-SİNEMATİK KAMERA:
-1. Kamerayı hikayenin anlatımına göre hareket ettir.
-2. Karakterleri takip eden kamera hareketleri kullan.
-3. Önemli anlarda yakın plan çekimler yap.
-4. Mekanı göstermek için geniş planlar kullan.
-5. Gerektiğinde kamera karakterlerin çevresinde dönsün.
-6. Olayın gerilimine uygun kamera hareketleri oluştur.
-7. Sahne geçişleri akıcı olsun.
-8. Kamerayı bütün video boyunca sabit bırakma.
+KAMERA:
+- Karakterleri takip eden kamera hareketleri kullan.
+- Yakın ve geniş planları değiştir.
+- Önemli anlarda kamerayı karakterlere yaklaştır.
+- Sahne geçişlerini akıcı yap.
 
-MEKAN VE ARKA PLAN:
-1. Her hikayeye özel mekanlar oluştur.
-2. Döneme uygun mimari ve dekor kullan.
-3. Aynı arka planı sürekli tekrar etme.
-4. Karakterlerin çevreyle etkileşmesini sağla.
-5. Mekanın derinliğini ön plan, orta plan ve arka planla oluştur.
-6. Işık ve gölgeler sahneye uygun olsun.
-
-VİDEO ANLATIMI:
-1. İlk 3 saniyede dikkat çekici bir görsel olay göster.
-2. İlk 5 saniyede en az 3 görsel anlatım anı oluştur.
-3. Seslendirmedeki önemli kelimelerle hareketleri eşleştir.
-4. Her sahne bir önceki sahnenin devamı gibi hissettirsin.
-5. Hikayenin sonuna doğru görsel etkiyi artır.
-6. Gereksiz hareketsiz bekleme süreleri bırakma.
+MEKAN:
+- Hikayenin dönemine ve olaylarına uygun özgün mekanlar oluştur.
+- Ön plan, orta plan ve arka plan derinliği kullan.
+- Işık ve gölgeleri sahneye uygun ayarla.
 
 TEKNİK KURALLAR:
-1. Yeni render motoru yazma.
-2. Three.js ve Canvas 2D sistemini koru.
-3. Örnekteki import yollarını ve motor API'lerini kullan.
-4. Örnekte bulunmayan fonksiyonlar uydurma.
-5. Orijinal karakter oluşturma sistemini koru.
-6. Orijinal kamera sistemini koru.
-7. Konuşan karakterlerde flap(env, t) kullan.
-8. env verisini örnekteki gibi ctx içinden al.
-9. Hareketleri W('kelime', sıra) ile ses zamanlarına bağla.
-10. Kullanılan kelimeler words.json içinde bulunmalı.
-11. setup(ctx) ve frame(t, ctx) yapısını koru.
-12. Eksik kod veya yer tutucu bırakma.
+- Yeni render motoru yazma.
+- Three.js ve Canvas 2D sistemini koru.
+- Örnekte bulunmayan fonksiyon uydurma.
+- Örnekteki import ve motor API'lerini kullan.
+- setup(ctx) ve frame(t, ctx) yapısını koru.
+- Konuşan karakterlerde örnekteki flap(env, t) kullanımını uygula.
+- env verisini örnekteki gibi ctx içinden al.
+- Hareketleri W('kelime', sıra) ile kelime zamanlarına bağla.
+- Eksik kod veya yer tutucu bırakma.
 
 ÇIKTI:
 NAME değerini "{story_dir.name}" yap.
 FPS değerini 30 yap.
 DUR değerini son kelimenin bitiş zamanına göre ayarla.
 CUES, setup(ctx) ve frame(t, ctx) dışa aktarılmalı.
-
-SON KONTROL:
-Kodun gerçekten animasyon ürettiğini kontrol et.
-Sadece hareket ediyormuş gibi görünen sabit sahneler üretme.
-Her hareketi mevcut motorun desteklediği API'lerle oluştur.
 
 Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
 """
@@ -189,14 +178,10 @@ Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
     candidate = result["candidates"][0]
 
     if candidate.get("finishReason") == "MAX_TOKENS":
-        raise RuntimeError(
-            "Gemini kodu tamamlayamadi. Cikti sinirina ulasti."
-        )
+        raise RuntimeError("Gemini kodu tamamlayamadi. Cikti sinirina ulasti.")
 
     parts = candidate["content"]["parts"]
-    code = clean_code(
-        "".join(part.get("text", "") for part in parts)
-    )
+    code = clean_code("".join(part.get("text", "") for part in parts))
 
     required = [
         "export const NAME",
@@ -208,9 +193,7 @@ Yalnızca eksiksiz JavaScript kaynak kodunu döndür.
 
     for item in required:
         if item not in code:
-            raise RuntimeError(
-                f"Uretilen kodda zorunlu bolum eksik: {item}"
-            )
+            raise RuntimeError(f"Uretilen kodda zorunlu bolum eksik: {item}")
 
     output = story_dir / "story.js"
     output.write_text(code + "\n", encoding="utf-8")
