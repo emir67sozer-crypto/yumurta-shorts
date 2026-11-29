@@ -1,4 +1,4 @@
-Gemini hikaye uretici
+
 import os
 import json
 import re
@@ -8,9 +8,8 @@ from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-# Gemini ayarlari
 API_KEY = os.getenv("GEMINI_API_KEY")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -21,8 +20,10 @@ def slugify(text):
         "ö": "o", "ş": "s", "ü": "u"
     }
     text = text.lower()
+
     for old, new in replacements.items():
         text = text.replace(old, new)
+
     text = re.sub(r"[^a-z0-9]+", "-", text)
     return text.strip("-")[:45]
 
@@ -33,24 +34,26 @@ def generate_story():
 
     prompt = """
 Türkiye ve dünya tarihinden şaşırtıcı, gerçek bir olay seç.
-Bu olay için yumurta kafalı karakterlerle anlatılabilecek
+
+Yumurta kafalı karakterlerle anlatılabilecek
 30-45 saniyelik Türkçe YouTube Shorts hikâyesi hazırla.
 
 HİKÂYE KURALLARI:
-- Yaklaşık 85-115 kelime olsun.
-- İlk cümle güçlü bir paradoks veya merak uyandıran kanca olsun.
+- 85-115 kelime arasında olsun.
+- İlk cümle güçlü bir merak uyandırıcı kanca olsun.
 - İkinci bölümde mutlaka "Bakın," kullan.
 - Bir kişinin itirazı veya kısa bir diyalog bulunsun.
-- Olayın fiziksel veya sosyal mekanizmasını açıkla.
+- Olayın nasıl gerçekleştiğini açıkla.
 - Günlük hayattan bir benzetme kullan.
-- Son cümle akılda kalıcı bir vuruş olsun.
-- Kolay seslendirilebilen, doğal Türkçe kullan.
-- Uydurma tarih, kişi, alıntı veya kesin bilgi kullanma.
-- Kaynak konusunda emin değilsen bunu açıkça belirt.
-- Kaynak URL'lerini doğrulanmış gibi gösterme;
-  bunlar kontrol edilmesi gereken aday kaynaklardır.
+- Son cümle akılda kalıcı olsun.
+- Doğal ve kolay seslendirilebilir Türkçe kullan.
+- Uydurma tarih, kişi veya alıntı kullanma.
+- Emin olmadığın bilgileri kesin gerçek gibi sunma.
+- Kaynak adreslerini doğrulanmış gibi gösterme.
 
-YALNIZCA geçerli JSON döndür. Markdown kullanma.
+YALNIZCA geçerli JSON döndür.
+Markdown kullanma.
+
 Şu yapıyı kullan:
 
 {
@@ -61,7 +64,7 @@ YALNIZCA geçerli JSON döndür. Markdown kullanma.
       "claim": "Kontrol edilmesi gereken bilgi",
       "source_name": "Kaynak adı",
       "source_url": "Kaynak adresi",
-      "confidence_note": "Bilginin güvenilirliği hakkında not"
+      "confidence_note": "Güvenilirlik notu"
     }
   ],
   "description": "YouTube açıklaması"
@@ -105,7 +108,6 @@ YALNIZCA geçerli JSON döndür. Markdown kullanma.
 
     parts = result["candidates"][0]["content"]["parts"]
     answer = "".join(part.get("text", "") for part in parts)
-
     story = json.loads(answer)
 
     title = story["title"].strip()
@@ -127,7 +129,6 @@ YALNIZCA geçerli JSON döndür. Markdown kullanma.
     folder_name = f"{date}-{slugify(title)}"
     story_dir = ROOT / "stories" / folder_name
 
-    # Aynı klasörün üzerine yazma.
     counter = 2
     while story_dir.exists():
         story_dir = ROOT / "stories" / f"{folder_name}-{counter}"
@@ -136,13 +137,11 @@ YALNIZCA geçerli JSON döndür. Markdown kullanma.
     voice_dir = story_dir / "voice"
     voice_dir.mkdir(parents=True, exist_ok=True)
 
-    # Seslendirme metni
     (voice_dir / "script.txt").write_text(
         script + "\n",
         encoding="utf-8"
     )
 
-    # Kaynakları kontrol edilecek hikaye dosyası
     lines = [
         f"# {title}",
         "",
@@ -152,7 +151,7 @@ YALNIZCA geçerli JSON döndür. Markdown kullanma.
         "",
         "## Olgular ve aday kaynaklar",
         "",
-        "> Bu kaynaklar yayın öncesinde ayrıca doğrulanmalıdır.",
+        "> Kaynaklar yayın öncesinde ayrıca doğrulanmalıdır.",
         ""
     ]
 
