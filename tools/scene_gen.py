@@ -1,4 +1,3 @@
-
 import os
 import re
 import json
@@ -88,6 +87,7 @@ def ask_gemini(prompt):
     url = (
         "https://generativelanguage.googleapis.com/"
         f"v1beta/models/{MODEL}:generateContent"
+        f"?key={API_KEY}"
     )
 
     payload = {
@@ -109,8 +109,7 @@ def ask_gemini(prompt):
         url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Content-Type": "application/json",
-            "x-goog-api-key": API_KEY
+            "Content-Type": "application/json"
         },
         method="POST"
     )
@@ -218,6 +217,27 @@ def validate_code(code, words):
     if "TODO" in code or "PLACEHOLDER" in code:
         raise RuntimeError(
             "Gemini eksik veya taslak kod uretti!"
+        )
+
+    # frame(t, ctx) icindeki t saniye cinsinden sayidir.
+    # Kelime zamanlari icin t('kelime') kullanilmasi hatalidir.
+    bad_time_calls = re.findall(
+        r"(?<![\w$.])t\s*\(\s*(['\"])[^'\"\n]*\1",
+        code
+    )
+    if bad_time_calls:
+        raise RuntimeError(
+            "Gecersiz t('kelime') kullanimi bulundu. "
+            "Kelime zamanlari icin W('kelime') kullanilmali."
+        )
+
+    setup_match = re.search(
+        r"export\s+(?:async\s+)?function\s+setup\s*\(([^)]*)\)",
+        code
+    )
+    if setup_match and setup_match.group(1).strip() != "ctx":
+        raise RuntimeError(
+            "setup fonksiyonu setup(ctx) olmali; setup(scene, ctx) kullanma."
         )
 
     available = set()
@@ -368,10 +388,12 @@ MOTOR KURALLARI:
 
 ZAMAN PARAMETRESI KURALI:
 - frame(t, ctx) fonksiyonundaki t bir sayidir.
-- t('kelime') seklinde ASLA kullanma.
-- Kelime zamanlarini W('kelime') ile al.
-- Gerekirse const T = W kullan.
-- setup fonksiyonu setup(ctx) seklinde tanimlanmalidir.
+- frame(t, ctx) icindeki t, saniye cinsinden sayidir; fonksiyon degildir.
+- Kodun HICBIR YERINDE t('kelime') veya t("kelime") kullanma.
+- Kelime zamanlarini yalnizca W('kelime') veya W("kelime") ile al.
+- Kelime zamani icin t adinda baska bir degisken/yardimci fonksiyon tanimlama.
+- Ornek dosyadaki const t = W taklidini yapma; dogrudan W('kelime') kullan.
+- setup fonksiyonu tam olarak setup(ctx) seklinde tanimlanmalidir.
 - setup(scene, ctx) kullanma.
 
 ZORUNLU EXPORTLAR:
@@ -379,7 +401,7 @@ export const NAME
 export const FPS
 export let DUR
 export const CUES
-export async function setup(ctx)
+export function setup(ctx)
 export function frame(t, ctx)
 
 KELIME ZAMANLARI:
