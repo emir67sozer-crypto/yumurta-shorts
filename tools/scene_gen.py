@@ -88,7 +88,6 @@ def ask_gemini(prompt):
     url = (
         "https://generativelanguage.googleapis.com/"
         f"v1beta/models/{MODEL}:generateContent"
-        f"?key={API_KEY}"
     )
 
     payload = {
@@ -110,7 +109,8 @@ def ask_gemini(prompt):
         url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "x-goog-api-key": API_KEY
         },
         method="POST"
     )
@@ -379,7 +379,7 @@ export const NAME
 export const FPS
 export let DUR
 export const CUES
-export function setup(scene, ctx)
+export async function setup(ctx)
 export function frame(t, ctx)
 
 KELIME ZAMANLARI:
