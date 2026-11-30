@@ -220,16 +220,12 @@ def validate_code(code, words):
         )
 
     # frame(t, ctx) icindeki t saniye cinsinden sayidir.
-    # Kelime zamanlari icin t('kelime') kullanilmasi hatalidir.
-    bad_time_calls = re.findall(
-        r"(?<![\w$.])t\s*\(\s*(['\"])[^'\"\n]*\1",
+    # Gemini yanlislikla t('kelime') yazarsa otomatik W('kelime') yap.
+    code = re.sub(
+        r"(?<![\w$.])t(\s*\(\s*(['\"])[^'\"\n]*\2\s*\))",
+        r"W\1",
         code
     )
-    if bad_time_calls:
-        raise RuntimeError(
-            "Gecersiz t('kelime') kullanimi bulundu. "
-            "Kelime zamanlari icin W('kelime') kullanilmali."
-        )
 
     setup_match = re.search(
         r"export\s+(?:async\s+)?function\s+setup\s*\(([^)]*)\)",
@@ -261,6 +257,8 @@ def validate_code(code, words):
             "words.json icinde bulunmayan W kelimeleri: "
             + ", ".join(invalid[:20])
         )
+
+    return code
 
 
 def main():
@@ -442,7 +440,7 @@ STIL KITABI:
 
     print("Uretilen kod kontrol ediliyor...")
 
-    validate_code(code, words)
+    code = validate_code(code, words)
 
     output_path = story_dir / "story.js"
 
