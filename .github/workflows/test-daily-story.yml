@@ -69,6 +69,21 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-3.5-flash-lite
 
+      - name: Sahne dosyasini kontrol et
+        run: |
+          STORY_DIR=$(find stories -mindepth 3 -maxdepth 3 -type f -name voice.wav ! -path 'stories/is-odasi/*' -printf '%h\n' | sed 's#/voice$##' | sort | tail -n 1)
+
+          echo "Hikaye klasoru: $STORY_DIR"
+          echo "Klasor icerigi:"
+          ls -lah "$STORY_DIR"
+
+          if [ ! -s "$STORY_DIR/story.js" ]; then
+            echo "HATA: story.js dosyasi bulunamadi veya bos!"
+            exit 1
+          fi
+
+          echo "story.js dosyasi bulundu."
+
       - name: Orijinal render motorunu kur
         working-directory: engine
         run: npm install
