@@ -366,6 +366,14 @@ MOTOR KURALLARI:
 - Orijinal karakterleri ve render sistemini koru.
 - Kod eksiksiz ve calisabilir olsun.
 
+ZAMAN PARAMETRESI KURALI:
+- frame(t, ctx) fonksiyonundaki t bir sayidir.
+- t('kelime') seklinde ASLA kullanma.
+- Kelime zamanlarini W('kelime') ile al.
+- Gerekirse const T = W kullan.
+- setup fonksiyonu setup(ctx) seklinde tanimlanmalidir.
+- setup(scene, ctx) kullanma.
+
 ZORUNLU EXPORTLAR:
 export const NAME
 export const FPS
