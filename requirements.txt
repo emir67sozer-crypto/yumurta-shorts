@@ -1,7 +1,11 @@
 # Python 3.10+
 # audio/mix.py, tools/zarf.py, tools/bosluk_kes.py
 numpy
+scipy
+soundfile
 # tools/kelime_saat.py (Whisper word times)
 torch
 transformers
 librosa
+# tools/voice_gen.py, tools/scene_gen.py (Gemini)
+google-genai
