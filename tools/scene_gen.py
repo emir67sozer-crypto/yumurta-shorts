@@ -43,15 +43,12 @@ def generate_scene():
     voice_dir = story_dir / "voice"
 
     script = (voice_dir / "script.txt").read_text(encoding="utf-8")
-
     words = json.loads(
         (voice_dir / "words.json").read_text(encoding="utf-8")
     )
-
     env = json.loads(
         (voice_dir / "env.json").read_text(encoding="utf-8")
     )
-
     draft = json.loads(
         (story_dir / "draft.json").read_text(encoding="utf-8")
     )
@@ -78,8 +75,9 @@ def generate_scene():
 Sen profesyonel bir 3D animasyon yonetmeni ve Three.js gelistiricisisin.
 
 GOREVIN:
-Verilen hikayeyi orijinal Yumurta Stili motoruyla calisan,
-sinematik ve hareketli bir story.js dosyasina donusturmek.
+Hikayeyi orijinal Yumurta Stili motoruyla calisan,
+sinematik, dolu mekanli ve karakter etkilesimi guclu
+bir animasyonlu story.js dosyasina donusturmek.
 
 ORIJINAL SKILL:
 {skill}
@@ -87,7 +85,7 @@ ORIJINAL SKILL:
 ORIJINAL STIL KITABI:
 {style}
 
-ORIJINAL STORY.JS ORNEGI:
+ORIJINAL STORY.JS:
 {sample}
 
 HIKAYE:
@@ -106,78 +104,149 @@ KULLANILABILECEK KELIMELER:
 {json.dumps(word_names, ensure_ascii=False)}
 
 ==================================================
-1. GORSEL STIL
+1. ORIJINAL YUMURTA KARAKTERLERI
 ==================================================
 
-- Orijinal Yumurta Stili tasarimini aynen koru.
-- Yumurta kafa, gozler, yuz, agiz ve plum cizgileri degismeyecek.
-- Karakterler beyaz yumurta kafali olacak.
-- 2D Canvas karakterleri 3D dunyada kullan.
-- Three.js ortamini koru.
-- Gercekci isik, golge, derinlik ve doku kullan.
-- Yeni bir karakter tasarim sistemi olusturma.
-- Orijinal karakterleri baska bir stile donusturme.
+- Orijinal yumurta kafa tasarimini aynen koru.
+- Kafa, goz, yuz, agiz ve plum cizgilerini degistirme.
+- Orijinal Canvas 2D karakter sistemini kullan.
+- Karakterleri baska bir cizim stiline donusturme.
+- Karakterler her zaman sahnenin ana odagi olsun.
+- Karakterler arka planda kucuk ve onemsiz kalmasin.
 
 ==================================================
-2. MEKAN VE SAHNELER
+2. KADRAJ VE KAFA KESILMESI SORUNU
 ==================================================
 
-Hikayeyi tek bir mekanda anlatma.
+BU BOLUM COK ONEMLI.
 
-Hikayenin olaylarina gore EN AZ 3 FARKLI MEKAN olustur.
+Hicbir karakterin kafasi, govdesi veya ayaklari
+kamera kadrajinin disinda kalmamali.
 
-Ornek:
-- Bir tarihi olayda: saray, sokak, savas alani.
-- Bir bilim hikayesinde: laboratuvar, calisma odasi, deney alani.
-- Bir kesif hikayesinde: gemi, kiyı, yeni kesfedilen yer.
+Her sahnede:
+- Karakterin kafasinin ustunde bosluk birak.
+- Karakterin ayaklarini kadraj icinde tut.
+- Karakterin govdesini kesme.
+- Kamera karaktere gereksiz yakinlasmasin.
+- Kamera hareketlerinde karakteri kadrajda takip et.
+- Kamera hizli hareket ettiginde karakteri kaybetme.
+- Yakin planlarda bile yumurta kafasini tamamen goster.
+- Karakterler ekranin on planinda ve net gorunsun.
 
-Bu mekanlar birbirinden gorunur sekilde farkli olmali.
+Kamera kadrajinda guvenli alan kullan.
+Karakterler ekranin orta bolgesinde kalmali.
+Karakterlerin goruntudeki boyutu sahneye gore dengeli olmali.
 
-Her mekan icin:
-- Farkli mimari ve dekor.
-- Farkli zemin ve duvar yapisi.
-- On plan, orta plan ve arka plan.
-- Hikayenin donemine uygun esyalar.
-- Mekana uygun isik ve renk duzeni.
+Birden fazla karakter varsa hepsini kadraja sigdir.
+Bir karakteri gostermek icin digerinin kafasini kesme.
 
-Ayni odanin sadece farkli kamera acilarini kullanarak
-3 farkli mekan olusturmus gibi davranma.
-
-Mekanlar hikayenin gercek olaylarini takip etmeli.
+Karakterler on planda olmali ancak arka planin gorunmesini
+engelleyecek kadar kamerayi doldurmamali.
 
 ==================================================
-3. KARAKTER ANIMASYONU
+3. DOLU VE DETAYLI ARKA PLAN
 ==================================================
 
-Karakterler hareketsiz heykel gibi durmasin.
+Bos, duz veya anlamsiz arka plan kullanma.
 
-Hikayeye uygun olarak:
+Her mekanda:
+- Doneme uygun mimari.
+- Duvarlar ve zemin.
+- Kapi ve pencereler.
+- Mobilyalar ve donem esyalari.
+- Sokak detaylari.
+- Uzakta binalar veya dogal manzara.
+- On plan, orta plan ve arka plan derinligi.
+- Hikayeye uygun cevre nesneleri.
+
+bulunmali.
+
+Arka plan sadece renkli bir duvar olmasin.
+Mekanin neresi oldugu ilk bakista anlasilsin.
+
+Her hikaye icin en az 3 birbirinden farkli mekan olustur.
+Bu mekanlar yalnizca kamera acisi degiserek olusmus gibi gorunmemeli.
+
+Karakterler her zaman on planda kalmali.
+Arka plan karakterlerle rekabet etmemeli ama bos da olmamali.
+
+==================================================
+4. KARAKTERLERIN BIRBIRLERIYLE ETKILESIMI
+==================================================
+
+Karakterler birbirlerinden bagimsiz hareket eden
+kuklalar gibi gorunmemeli.
+
+Ayni sahnede iki veya daha fazla karakter varsa:
+- Birbirlerine dogru donsunler.
+- Konustuklari kisiye baksinlar.
+- Dinleyen karakter tepki versin.
+- Gerektiginde baslarini cevirsinler.
+- El ve kol hareketleriyle tepki gostersinler.
+- Birbirlerine yaklassinlar veya uzaklassinlar.
+- Olayi birlikte takip etsinler.
+- Birbirlerinin hareketlerine karsilik versinler.
+
+Bir karakter bir sey gosteriyorsa diger karakter
+gosterdigi nesneye veya yone baksin.
+
+Bir karakter korkuyorsa digeri bunu fark edip tepki versin.
+Bir karakter bir nesneye uzaniyorsa digeri onu izlesin.
+
+Karakterler arasinda anlamsiz ve rastgele hareket olmasin.
+
+==================================================
+5. KONUSMA VE SESLENDIRME
+==================================================
+
+Seslendirme ana anlaticinin sesi olarak kalmali.
+
+Hikayede bulunmayan yeni diyaloglar uretme.
+Karakterlere rastgele konusma atama.
+Anlaticinin her cumlesini karakterler birbirleriyle
+konusuyormus gibi canlandirma.
+
+Hikayede dogrudan konusma varsa:
+- Konusan karakter digerine donsun.
+- Dinleyen karakter ona baksin.
+- Dinleyen karakter tepki versin.
+- Konusan karakterin agiz hareketi uygun zamanlansin.
+
+Hikayede dogrudan diyalog yoksa karakterler
+konusuyormus gibi agiz hareketi yapmasin.
+
+Anlatici sesi dis ses olarak dusunulmeli.
+Karakterler bu anlatimi beden dilleriyle canlandirmali.
+
+==================================================
+6. KARAKTER HAREKETLERI
+==================================================
+
+Hikayeye uygun hareketler kullan:
 - Yurume.
 - Kosma.
 - Durma.
 - Saga ve sola donme.
 - Birbirine bakma.
-- El hareketleri.
-- Bir nesneyi tutma.
-- Bir nesneye uzanma.
+- El sallama.
+- Isaret etme.
+- Nesne tutma.
+- Nesneye uzanma.
 - Egilme.
 - Sasirma.
 - Korkma.
 - Sevinme.
-- Konusma.
+- Geri cekilme.
+- Bir nesneyi inceleme.
 
-hareketlerini kullan.
-
-Ayni anda her hareketi kullanmak zorunda degilsin.
-Hikayede gercekten olan hareketleri sec.
-
-Konusan karakterlerin agiz hareketlerini ses zarfiyle eslestir.
+Hareketler keskin ve rastgele degil,
+yumusak ve dogal gecislerle yapilmali.
 
 ==================================================
-4. GERCEK MOTOR API'LERI
+7. GERCEK MOTOR API'LERI
 ==================================================
 
-Asagidaki orijinal API'leri kullan.
+Orijinal dosyadaki gercek API kullanimini esas al.
 
 Toon:
 - new Toon(look, scene)
@@ -197,50 +266,37 @@ CamPath:
 - new CamPath(keys, options)
 - cameraPath.apply(cam, t)
 
-CamPath anahtarlarinda:
-- t
-- pos
-- look
-- fov
-- move
-- dur
+Bu fonksiyonlarin parametrelerini orijinal ornek
+dosyadaki kullanimla uyumlu tut.
 
-alanlarini kullan.
-
-Kamera hareketlerinde:
-- glide: yumusak kamera gecisi.
-- whip: hizli sinematik kamera gecisi.
-- cut: gerekli oldugunda sert kesme.
-
-Ornek disinda yeni fonksiyon veya sinif uydurma.
-Orijinal dosyada bulunmayan importlari kullanma.
+Orijinal dosyada bulunmayan fonksiyon uydurma.
+Yeni import veya yeni render motoru yazma.
 
 ==================================================
-5. KAMERA
+8. KAMERA HAREKETLERI
 ==================================================
 
-Kamera sabit kalmasin.
+Kamera karakterleri takip etmeli.
 
-Hikaye boyunca:
 - Genis plan.
 - Orta plan.
 - Yakin plan.
 - Karakter takibi.
-- Olay aninda hizli yakinlasma.
-- Mekanlar arasinda sinematik gecis.
-- Gerektiginde whip hareketi.
+- Mekan gecisi.
+- Yumusak kamera kaymasi.
+- Olay aninda kontrollu yakinlasma.
+- Gerektiginde hizli whip gecisi.
 
-kullan.
-
-Kamera hareketlerini hikayenin olaylarina ve kelime zamanlarina bagla.
-
-Mekan degistiginde kamera da yeni mekana gecsin.
+Kamera karakterlerin kafasini kesmemeli.
+Kamera karakterleri arkasinda birakmamali.
+Kamera hareket ederken on plandaki karakterler
+gorunur kalmali.
 
 ==================================================
-6. CEVRE ANIMASYONU
+9. CEVRE HAREKETLERI
 ==================================================
 
-Hikayeye uygun oldugu durumlarda:
+Hikayeye uygunsa:
 - Hareketli araclar.
 - Acilip kapanan kapilar.
 - Sallanan bayraklar.
@@ -249,89 +305,80 @@ Hikayeye uygun oldugu durumlarda:
 - Alev ve duman.
 - Yagmur ve kar.
 - Ucan kuslar.
-- Hareketli insanlar.
-- Esyalarin hareket etmesi.
+- Hareket eden insanlar.
+- Hareketli esyalar.
 
-gibi detaylar ekle.
+kullan.
 
-Her sahnede gereksiz efekt kullanma.
 Efektler hikayeyi desteklesin.
+Her sahneye gereksiz efekt ekleme.
 
 ==================================================
-7. ISIK VE GOLGE
+10. ISIK VE GOLGE
 ==================================================
 
-- Isik kaynagi mumkun oldugunca goruntude bulunsun.
-- Sicak ve soguk renkleri birlikte kullan.
+- Sahneye uygun gorunur isik kaynaklari kullan.
+- Sicak ve soguk renkleri dengeli kullan.
 - Gercek cast shadow kullan.
 - Ortam derinligini koru.
 - Orijinal bloom ve post-processing sistemini koru.
 
 ==================================================
-8. KELIME ZAMANLARI
+11. KELIME ZAMANLARI
 ==================================================
 
-W() icinde yalnizca asagidaki kelimeleri kullan:
+W() icinde yalnizca su kelimeleri kullan:
 
 {json.dumps(word_names, ensure_ascii=False)}
 
-Kurallar:
-- Kelimeleri listedeki yazimlariyla aynen kopyala.
+- Kelimeleri aynen kopyala.
 - Turkce karakterleri degistirme.
 - Listede olmayan kelime kullanma.
 - W('kelime', sira) seklini kullan.
-- Her animasyon olayini uygun kelimeye bagla.
-- Olmayan kelimeyi tahmin etme.
+- Animasyon olaylarini seslendirmeye gore zamanla.
 
 ==================================================
-9. TEKNIK ZORUNLULUKLAR
+12. TEKNIK ZORUNLULUKLAR
 ==================================================
 
-- Yeni render motoru yazma.
-- Orijinal Three.js sistemini koru.
-- Canvas 2D yumurta karakterlerini koru.
+- Orijinal render motorunu koru.
+- Three.js ve Canvas 2D sistemini koru.
 - Orijinal import yollarini kullan.
-- Orijinal paint.js, toon.js, camera.js, fx.js ve props.js
-  sistemlerinden yararlan.
-- Ornekte bulunmayan API uydurma.
 - setup(ctx) ve frame(t, ctx) yapisini koru.
-- Her frame icinde animasyonlari zamana gore guncelle.
-- Butun sahneler render edilebilir olmali.
-- Eksik kod veya TODO birakma.
-- Yer tutucu sahne olusturma.
+- Eksik kod birakma.
+- TODO veya yer tutucu birakma.
+- Butun mekanlari gercekten olustur.
+- Tum hareketleri frame(t, ctx) icinde guncelle.
 - Kodun tamamini tek dosyada ver.
 
 ==================================================
-10. CIKTI
+13. SON KONTROL
 ==================================================
 
-NAME degeri:
+Kodunu dondurmeden once kontrol et:
+
+1. En az 3 farkli ve dolu mekan var mi?
+2. Karakterlerin kafasi ve govdesi kadrajda mi?
+3. Karakterler on planda mi?
+4. Arka planlar bos mu degil mi?
+5. Birden fazla karakter varsa birbirleriyle etkilesiyor mu?
+6. Dinleyen karakter tepki veriyor mu?
+7. Senaryoda olmayan diyalog eklenmis mi?
+8. Kamera karakterleri takip ediyor mu?
+9. Orijinal yumurta tasarimi korunmus mu?
+10. Tum W() kelimeleri mevcut mu?
+
+NAME:
 "{story_dir.name}"
 
 FPS:
 30
 
 DUR:
-Seslendirmedeki son kelimenin bitis zamanina uygun olsun.
+Son kelimenin bitis zamanina uygun olsun.
 
-Asagidakiler disari aktarilmali:
-- NAME
-- FPS
-- DUR
-- CUES
-- setup(ctx)
-- frame(t, ctx)
-
-SON KONTROL:
-- En az 3 farkli mekan var mi?
-- Mekanlar gercekten birbirinden farkli mi?
-- Karakterler hareket ediyor mu?
-- Kamera hareket ediyor mu?
-- Hareketler seslendirmeyle uyumlu mu?
-- Orijinal yumurta karakter tasarimi korundu mu?
-- Butun W() kelimeleri listede var mi?
-
-Yalnizca eksiksiz JavaScript kaynak kodunu dondur.
+Cikti olarak eksiksiz JavaScript kaynak kodu ver.
+Yalnizca kod dondur.
 """
 
     url = (
@@ -397,6 +444,9 @@ Yalnizca eksiksiz JavaScript kaynak kodunu dondur.
                 f"Zorunlu kod bolumu eksik: {item}"
             )
 
+    if "TODO" in code or "PLACEHOLDER" in code:
+        raise RuntimeError("Eksik veya yer tutucu kod bulundu!")
+
     available = {
         normalize_word(w)
         for w in word_names
@@ -420,7 +470,7 @@ Yalnizca eksiksiz JavaScript kaynak kodunu dondur.
     output = story_dir / "story.js"
     output.write_text(code + "\n", encoding="utf-8")
 
-    print("SINEMATIK SAHNE KODU OLUSTURULDU")
+    print("GELISTIRILMIS SINEMATIK SAHNE OLUSTURULDU")
     print("Hikaye:", story_dir.name)
     print("Kelime kontrolu basarili.")
     print("Dosya:", output)
