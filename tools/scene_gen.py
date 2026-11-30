@@ -43,8 +43,12 @@ def generate_scene():
     voice_dir = story_dir / "voice"
 
     script = (voice_dir / "script.txt").read_text(encoding="utf-8")
-    words = json.loads((voice_dir / "words.json").read_text(encoding="utf-8"))
-    draft = json.loads((story_dir / "draft.json").read_text(encoding="utf-8"))
+    words = json.loads(
+        (voice_dir / "words.json").read_text(encoding="utf-8")
+    )
+    draft = json.loads(
+        (story_dir / "draft.json").read_text(encoding="utf-8")
+    )
 
     word_items = words.get("words", []) if isinstance(words, dict) else words
 
@@ -57,7 +61,10 @@ def generate_scene():
     if not word_names:
         raise RuntimeError("words.json icinde kelime bulunamadi!")
 
-    sample = (ROOT / "stories" / "is-odasi" / "story.js").read_text(encoding="utf-8")
+    sample = (
+        ROOT / "stories" / "is-odasi" / "story.js"
+    ).read_text(encoding="utf-8")
+
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
     style = (ROOT / "STIL_KITABI.md").read_text(encoding="utf-8")
 
@@ -88,12 +95,11 @@ KELIME ZAMANLARI:
 KULLANILABILECEK KELIMELER:
 {json.dumps(word_names, ensure_ascii=False)}
 
-COK ONEMLI:
+KELIME KURALLARI:
 - W() icinde yalnizca yukaridaki kelime listesini kullan.
-- Kelimeleri aynen kopyala.
+- Kelimeleri listedeki yazimlariyla aynen kopyala.
 - Turkce karakterleri degistirme.
 - Listede olmayan kelime uretme.
-- "çat" yerine listede "çatı" varsa "çatı" kullan.
 - Her W() kelimesi words.json icinde bulunmali.
 
 KARAKTERLER:
@@ -178,7 +184,9 @@ Yalnizca eksiksiz JavaScript kaynak kodunu dondur.
     candidate = result["candidates"][0]
 
     if candidate.get("finishReason") == "MAX_TOKENS":
-        raise RuntimeError("Gemini kodu tamamlayamadi. Cikti sinirina ulasti.")
+        raise RuntimeError(
+            "Gemini kodu tamamlayamadi. Cikti sinirina ulasti."
+        )
 
     code = clean_code(
         "".join(
@@ -202,7 +210,7 @@ Yalnizca eksiksiz JavaScript kaynak kodunu dondur.
     available = {normalize_word(w) for w in word_names}
 
     used_words = re.findall(
-        r"\bW\(\s*(['\"])(.*?)\1\s*,",
+        r"\bW\(\s*(['\"])([^'\"\n]*)\1",
         code
     )
 
