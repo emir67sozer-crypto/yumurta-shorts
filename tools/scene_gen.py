@@ -51,7 +51,7 @@ def ask_gemini(prompt):
             "parts": [{"text": prompt}]
         }],
         "generationConfig": {
-            "temperature": 0.35,
+            "temperature": 0.2,
             "responseMimeType": "text/plain"
         }
     }
@@ -67,7 +67,9 @@ def ask_gemini(prompt):
         with urllib.request.urlopen(request, timeout=300) as response:
             result = json.loads(response.read().decode("utf-8"))
     except Exception as exc:
-        raise RuntimeError(f"Gemini sahne istegi basarisiz: {exc}")
+        raise RuntimeError(
+            f"Gemini sahne istegi basarisiz: {exc}"
+        )
 
     try:
         return result["candidates"][0]["content"]["parts"][0]["text"]
@@ -95,8 +97,6 @@ def validate_code(code, words):
     required = [
         "export const NAME",
         "export const FPS",
-        "export function setup",
-        "export function frame"
     ]
 
     for item in required:
@@ -105,8 +105,32 @@ def validate_code(code, words):
                 f"Olusturulan story.js dosyasinda eksik: {item}"
             )
 
+    has_setup = re.search(
+        r"export\s+(?:async\s+)?function\s+setup\s*\(|"
+        r"export\s+const\s+setup\s*=",
+        code
+    )
+
+    has_frame = re.search(
+        r"export\s+(?:async\s+)?function\s+frame\s*\(|"
+        r"export\s+const\s+frame\s*=",
+        code
+    )
+
+    if not has_setup:
+        raise RuntimeError(
+            "Gemini setup fonksiyonunu dogru sekilde uretmedi!"
+        )
+
+    if not has_frame:
+        raise RuntimeError(
+            "Gemini frame fonksiyonunu dogru sekilde uretmedi!"
+        )
+
     if "TODO" in code or "PLACEHOLDER" in code:
-        raise RuntimeError("Gemini eksik veya taslak kod uretti!")
+        raise RuntimeError(
+            "Gemini eksik veya taslak kod uretti!"
+        )
 
     used_words = re.findall(
         r"\bW\(\s*(['\"])([^'\"\n]*)\1",
@@ -139,30 +163,44 @@ def main():
     voice_dir = story_dir / "voice"
 
     script = read_text(voice_dir / "script.txt")
-    words = json.loads(read_text(voice_dir / "words.json"))
-    draft = json.loads(read_text(story_dir / "draft.json"))
+    words = json.loads(
+        read_text(voice_dir / "words.json")
+    )
+    draft = json.loads(
+        read_text(story_dir / "draft.json")
+    )
 
     sample_path = ROOT / "stories" / "is-odasi" / "story.js"
+
+    if not sample_path.exists():
+        raise RuntimeError(
+            "Orijinal is-odasi/story.js bulunamadi!"
+        )
+
     sample = read_text(sample_path)
 
     skill_path = ROOT / "SKILL.md"
     style_path = ROOT / "STIL_KITABI.md"
 
-    skill = read_text(skill_path) if skill_path.exists() else ""
-    style = read_text(style_path) if style_path.exists() else ""
+    skill = (
+        read_text(skill_path)
+        if skill_path.exists()
+        else ""
+    )
 
-    word_list = json.dumps(
-        words,
-        ensure_ascii=False
+    style = (
+        read_text(style_path)
+        if style_path.exists()
+        else ""
     )
 
     prompt = f"""
-Sen profesyonel bir Three.js animasyon yonetmeni ve
-Yumurta Stili sahne kodu yazari olarak calisiyorsun.
+Sen profesyonel bir Three.js animasyon yonetmeni
+ve Yumurta Stili sahne kodu yazarısın.
 
 GOREVIN:
-Asagidaki Turkce seslendirmeyi gercek bir animasyon filmine
-donusturen eksiksiz story.js kodu yazmak.
+Seslendirmeyi olay olay analiz et ve her olay icin
+dogru goruntuyu gosteren tam bir story.js kodu uret.
 
 HIKAYE:
 {json.dumps(draft, ensure_ascii=False)}
@@ -171,7 +209,7 @@ SESLENDIRME:
 {script}
 
 KELIME ZAMANLARI:
-{word_list}
+{json.dumps(words, ensure_ascii=False)}
 
 ORIJINAL MOTOR ORNEGI:
 {sample}
@@ -182,131 +220,100 @@ MOTOR TALIMATLARI:
 STIL KITABI:
 {style}
 
-EN ONEMLI KURAL — SES ILE GORUNTU ESLESMESI:
+COK ONEMLI:
+Ornek story.js dosyasindaki setup ve frame fonksiyonlarinin
+gercek imzalarini ve kullanimini incele.
 
-Goruntu, anlatilan seyden bagimsiz hareket etmeyecek.
+Cikti kesinlikle orijinal motorla uyumlu olmali.
 
-Her anlamli cumleyi veya olay degisimini analiz et.
+ZORUNLU FONKSIYONLAR:
+export const NAME
+export const FPS
+export let DUR
+export const CUES
+export function setup(scene, ctx)
+export function frame(t, ctx)
 
-Her olay icin sunlari belirle:
-- Anlatilan kisi kim?
-- Anlatilan yer neresi?
-- Anlatilan nesne ne?
-- O anda hangi eylem gerceklesiyor?
-- Izleyici tam olarak neyi gormeli?
-- Kamera nereye bakmali?
+Bu fonksiyonlari baska isimle yazma.
+setup veya frame fonksiyonlarini kesinlikle atlama.
 
-Anlatici bir kisinin adini soyluyorsa o kisiyi goster.
-Bir sehirden bahsediyorsa o sehri goster.
-Bir savastan bahsediyorsa savas alanini goster.
-Bir gemiden bahsediyorsa gemiyi goster.
-Bir nesnenin kullanilmasini anlatiyorsa nesnenin kullanildigi
-eylemi canlandir.
+SES VE GORUNTU ESLESMESI:
 
-ORNEK:
-"Napolyon Fransa'nin basina gecti."
-Napolyon ve donemin Fransa'sini gosteren sahne.
+Anlatici ne soyluyorsa goruntu onu gostermeli.
 
-"Ordusuyla daglari asti."
-Daglardan ilerleyen ordu, yuruyen askerler ve hareketli kamera.
+Bir kisinin adi geciyorsa o kisiyi goster.
+Bir sehir adi geciyorsa o sehri goster.
+Bir nesne anlatiliyorsa o nesneyi goster.
+Bir olay anlatiliyorsa olayin canlandirmasini goster.
 
-"Savas basladi."
-Savas alanina gecis, hareket eden askerler ve cevre.
+Ornek:
+"Ordu daglari asti" deniyorsa daglarda ilerleyen orduyu goster.
+"Savas basladi" deniyorsa savas alanini goster.
+"Kapilar acildi" deniyorsa acilan kapilari goster.
 
-"Sonunda yenildi."
-Yenilgi anini gosteren anlamli bir sahne.
-
-Bu ornekleri hikayeye kopyalama.
-Gercek hikayenin kendi olaylarini uygula.
-
-SAHNE PLANLAMA:
-
-- Hikayeyi anlamli olay bolumlerine ayir.
-- Her bolum icin farkli bir gorsel hedef belirle.
-- Olay degistiginde kamera ve gorsel odak da degissin.
-- Ayni sahneyi sadece farkli kamera acilariyla tekrar etme.
-- Gerekiyorsa yeni mekanlar ve yeni arka planlar olustur.
-- Seslendirmedeki onemli isimleri ve nesneleri gorsel olarak
-  karsiliksiz birakma.
-- Anlatilan olay ile goruntu arasinda dogrudan bag kur.
+Her anlamli olay icin farkli gorsel hedef olustur.
+Olay degisince kamera da yeni olaya gecsin.
+Seslendirmede olmayan diyalog ekleme.
+Anlatici dis ses olarak kalsin.
 
 KAMERA:
 
-- Kamera hikayeyi takip etsin.
-- Her onemli olay icin yeni bir kamera hedefi olustur.
-- Genis plan, orta plan ve yakin planlari dengeli kullan.
-- Yakin plana girdikten sonra kamerayi orada birakma.
-- Her yakin planin ardindan yeni hedefe gec veya geri acil.
-- Kamera hareketleri yumusak ve surekli olsun.
-- Kamera karakteri, nesneyi veya eylemi kadrajda tutsun.
-- Video boyunca tek bir noktaya bakma.
-- Son sahneye kadar kamera hareketi ve olay degisimi devam etsin.
-- Kadraj karakterlerin basini, ayaklarini veya onemli nesneleri
-  kesmesin.
-- Kamera hedefleri hikayede gercekten bulunan nesneler olsun.
-- Desteksiz veya var olmayan API fonksiyonlari uydurma.
+Kamera butun video boyunca hikayeyi takip etsin.
+Her olay icin yeni hedef belirle.
+Genis, orta ve yakin planlari dengeli kullan.
+Yakin plana girdikten sonra orada takili kalma.
+Yakin plandan sonra geri acil veya yeni hedefe gec.
+Karakterleri ve onemli nesneleri kadrajda tut.
+Kamera son sahneye kadar hareket etmeye devam etsin.
+Desteksiz kamera fonksiyonu uydurma.
+Ornek dosyadaki CamPath kullanimini esas al.
 
 ARKA PLAN:
 
-- Her mekan hikayenin donemine ve cografyasina uygun olsun.
-- Bos, duz ve anlamsiz arka plan kullanma.
-- On plan, orta plan ve arka plan derinligi olustur.
-- Mimari, mobilya, araclar, bitkiler, dekorasyon ve cevre
-  ayrintilarini olayla uyumlu kullan.
-- Isik kaynaklari goruntude gorulebilsin.
-- Gercekci golgeler ve derinlik hissi olustur.
-- Mekanlar birbirinin kopyasi olmasin.
-- Tarihi olaylarda modern nesneler kullanma.
-- Arka plan sadece dekor olmasin; hikayeyi desteklesin.
+Her mekan hikayenin donemine uygun olsun.
+Bos ve duz arka plan kullanma.
+On plan, orta plan ve arka plan derinligi olustur.
+Mimari, esya, arac, bitki ve cevre ayrintilari ekle.
+Isik kaynaklari ve golgeler kullan.
+Her mekan birbirinden farkli gorunsun.
 
 KARAKTERLER:
 
-- Orijinal yumurta karakter tasarimini kesinlikle degistirme.
-- Yeni yuz, kafa, goz veya vucut stili uretme.
-- Karakterleri hikayeye uygun kiyafet ve aksesuarlarla kullan.
-- Karakterler yuruyebilsin, kosabilsin, donebilsin ve
-  elleriyle anlamli hareketler yapabilsin.
-- Bir karakterin anlattigi veya yaptigi sey gorselde gorunsun.
-- Karakterler rastgele birbirine bakip konusmasin.
-- Seslendirme disinda yeni diyalog uretme.
-- Anlaticinin sesi dis ses olarak kalsin.
-- Karakterlerin agiz hareketlerini yalnizca orijinal motorun
-  destekledigi sekilde kullan.
+Orijinal yumurta karakterlerini degistirme.
+Kafa, goz, yuz ve vucut tasarimini koru.
+Karakterleri yururken, kosarken, donerken ve
+anlamli hareket ederken goster.
+Rastgele birbirine bakip konusmasinlar.
+Yeni diyalog uretme.
+Orijinal motorun desteklemedigi fonksiyonlari uydurma.
 
 ANIMASYON:
 
-- Karakterler ve cevre donuk bir fotograf gibi kalmasin.
-- Olayla ilgili nesneler hareket etsin.
-- Gerektiginde ates, duman, su, yagmur, ruzgar ve isik
-  hareketleri kullan.
-- Hareketler seslendirmedeki olaylarla zamanlansin.
-- Sahne gecisleri ani ve anlamsiz olmasin.
-- Her sahnede izleyiciye yeni bir bilgi veya goruntu ver.
+Nesneler ve cevre hareket etsin.
+Olayla ilgili hareketler kelime zamanlarina baglansin.
+Ateş, duman, su, yagmur ve ruzgar gibi efektleri
+yalnizca hikayeye uygunsa kullan.
+Sahneler arasinda anlamli gecisler olsun.
 
-KOD KURALLARI:
+KOD:
 
-- Yalnizca eksiksiz JavaScript story.js kodu dondur.
-- Markdown aciklamasi veya kod blogu kullanma.
-- Orijinal Three.js motorunu kullan.
-- Orijinal import yollarini ve desteklenen modulleri koru.
-- Ornek story.js dosyasindaki gercek API kullanimlarini incele.
-- Bilmedigin fonksiyonlari uydurma.
-- setup(scene, ctx) ve frame(t, ctx) yapisini koru.
-- NAME, FPS, DUR ve CUES tanimlarini eksiksiz yaz.
-- Kelime zamanlamalari icin W('kelime') kullan.
-- W icinde yalnizca kelime zamanlari listesinde bulunan
-  kelimeleri kullan.
-- Kodda TODO veya placeholder birakma.
-- Animasyon zamanini seslendirme suresiyle uyumlu tut.
-- Her sahne ve kamera hareketi frame(t, ctx) icinde
-  dogru zamanda guncellenmeli.
-- Kod orijinal render motoruyla calismali.
+Yalnizca tam JavaScript kodu dondur.
+Markdown veya aciklama ekleme.
+Orijinal import yollarini koru.
+Orijinal Three.js motorunu kullan.
+Ornek story.js dosyasindaki gercek API'yi kullan.
+setup(scene, ctx) ve frame(t, ctx) fonksiyonlarini
+eksiksiz yaz.
+W('kelime') icinde yalnizca kelime zamanlarinda bulunan
+kelimeleri kullan.
+TODO veya placeholder birakma.
+Kod render motorunda calisabilir olmali.
 
-SIMDI TAM VE CALISIR STORY.JS KODUNU URET.
+SIMDI EKSIKSIZ STORY.JS KODUNU URET.
 """
 
     print("Hikaye:", story_dir.name)
-    print("Gemini sahne ve kamera planini hazirliyor...")
+    print("Gemini sahne kodunu hazirliyor...")
 
     result = ask_gemini(prompt)
     code = extract_code(result)
@@ -314,10 +321,14 @@ SIMDI TAM VE CALISIR STORY.JS KODUNU URET.
     validate_code(code, words)
 
     output_path = story_dir / "story.js"
-    output_path.write_text(code + "\n", encoding="utf-8")
+
+    output_path.write_text(
+        code + "\n",
+        encoding="utf-8"
+    )
 
     print("SAHNE KODU OLUSTURULDU:", output_path)
-    print("Ses-goruntu eslesmesi ve kamera kurallari uygulandi.")
+    print("Ses-goruntu eslesmesi kontrol edildi.")
 
 
 if __name__ == "__main__":
