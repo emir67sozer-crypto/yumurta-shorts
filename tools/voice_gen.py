@@ -1,6 +1,5 @@
 
 import os
-import sys
 import base64
 from pathlib import Path
 from google import genai
@@ -12,6 +11,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def main():
+    print("Ses üretimi başlıyor...", flush=True)
+
     if not API_KEY:
         raise RuntimeError("GEMINI_API_KEY bulunamadi!")
 
@@ -32,10 +33,20 @@ def main():
         encoding="utf-8"
     ).strip()
 
+    if not script:
+        raise RuntimeError("Hikaye metni bos!")
+
+    print("Hikaye:", story_dir.name, flush=True)
+    print("Metin uzunlugu:", len(script), "karakter", flush=True)
+    print("Gemini ses istegi gonderiliyor...", flush=True)
+
     client = genai.Client(
-    api_key=API_KEY,
-    http_options={"api_version": "v1beta"}
-)
+        api_key=API_KEY,
+        http_options={
+            "api_version": "v1beta",
+            "timeout": 300000
+        }
+    )
 
     response = client.interactions.create(
         model=MODEL,
@@ -60,13 +71,22 @@ def main():
         }
     )
 
+    print("Gemini yanit verdi. Ses kaydediliyor...", flush=True)
+
+    if not response.output_audio or not response.output_audio.data:
+        raise RuntimeError("Gemini ses verisi dondurmedi!")
+
     audio_data = base64.b64decode(response.output_audio.data)
 
     output = voice_dir / "voice.wav"
     output.write_bytes(audio_data)
 
-    print("SES OLUSTURULDU:", output)
-    print("Hikaye:", story_dir.name)
+    if not output.exists() or output.stat().st_size == 0:
+        raise RuntimeError("Ses dosyasi olusturulamadi!")
+
+    print("SES OLUSTURULDU:", output, flush=True)
+    print("Dosya boyutu:", output.stat().st_size, "byte", flush=True)
+    print("Hikaye:", story_dir.name, flush=True)
 
 
 if __name__ == "__main__":
